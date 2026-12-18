@@ -28,6 +28,7 @@ class UKNewsFeedSensor(CoordinatorEntity, SensorEntity):
         self.feed = feed
         self._attr_unique_id = f"{key}_headlines"
         self._attr_name = f"{feed['name']} Headlines"
+        self._attr_suggested_object_id = f"uk_news_monitor_{key}_headlines"
 
     @property
     def native_value(self):
