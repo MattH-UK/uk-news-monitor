@@ -1,0 +1,52 @@
+type: sections
+title: UK News
+path: uk-news
+icon: mdi:newspaper
+max_columns: 2
+sections:
+  - type: grid
+    cards:
+      - type: heading
+        heading: UK Headlines
+        heading_style: title
+      - type: markdown
+        title: BBC News – UK
+        content: |
+          {% set articles = state_attr('sensor.uk_news_monitor_uk_headlines', 'articles') or [] %}
+          {% if articles %}
+            {% for article in articles[:12] %}
+          {% if article.image %}![{{ article.title }}]({{ article.image }}){% endif %}
+          **[{{ article.title }}]({{ article.link }})**
+
+          {{ article.summary }}
+
+          <small>{{ article.published }} · {{ article.source }}</small>
+
+          ---
+            {% endfor %}
+          {% else %}
+          No UK headlines are currently available.
+          {% endif %}
+  - type: grid
+    cards:
+      - type: heading
+        heading: Stoke & Staffordshire
+        heading_style: title
+      - type: markdown
+        title: BBC Local News
+        content: |
+          {% set articles = state_attr('sensor.uk_news_monitor_local_headlines', 'articles') or [] %}
+          {% if articles %}
+            {% for article in articles[:12] %}
+          {% if article.image %}![{{ article.title }}]({{ article.image }}){% endif %}
+          **[{{ article.title }}]({{ article.link }})**
+
+          {{ article.summary }}
+
+          <small>{{ article.published }} · {{ article.source }}</small>
+
+          ---
+            {% endfor %}
+          {% else %}
+          No local headlines are currently available.
+          {% endif %}
