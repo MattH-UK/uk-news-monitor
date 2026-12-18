@@ -32,14 +32,11 @@ class UKNewsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     @callback
     def async_get_options_flow(config_entry):
         """Get the options flow."""
-        return UKNewsOptionsFlow(config_entry)
+        return UKNewsOptionsFlow()
 
 
 class UKNewsOptionsFlow(config_entries.OptionsFlow):
     """Configure polling interval."""
-
-    def __init__(self, config_entry):
-        self.config_entry = config_entry
 
     async def async_step_init(self, user_input=None):
         """Manage options."""
