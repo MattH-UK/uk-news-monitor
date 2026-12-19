@@ -1,5 +1,13 @@
 # UK News Monitor
 
+> **DEPRECATED — SUPERSEDED BY UNIVERSAL NEWS MONITOR**
+>
+> UK News Monitor has been superseded by [Universal News Monitor](https://github.com/MattH-UK/universal-news-monitor).
+>
+> Universal News Monitor supports multiple RSS and Atom feeds, configurable feed management and independent sensors.
+>
+> **New installations should use Universal News Monitor.** Existing UK News Monitor installations can continue to operate, but new features and development will focus on the replacement integration.
+
 A Home Assistant custom integration that collects RSS news headlines and exposes them as sensors.
 
 ## Features
