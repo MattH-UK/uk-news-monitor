@@ -44,7 +44,7 @@ class UKNewsConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 ): str,
                 vol.Required(
                     CONF_LOCAL_FEED_URL, default=DEFAULT_LOCAL_FEED_URL
-                ): vol.All(str, vol.Match(r"^https?://\\S+$")),
+                ): vol.All(str, vol.Match(r"^https?://\S+$")),
             }),
         )
 
@@ -93,6 +93,6 @@ class UKNewsOptionsFlow(config_entries.OptionsFlow):
                 vol.Required(CONF_LOCAL_FEED_NAME, default=current_name): str,
                 vol.Required(
                     CONF_LOCAL_FEED_URL, default=current_url
-                ): vol.All(str, vol.Match(r"^https?://\\S+$")),
+                ): vol.All(str, vol.Match(r"^https?://\S+$")),
             }),
         )
