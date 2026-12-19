@@ -44,9 +44,9 @@ def _child_raw_text(element: ET.Element, name: str) -> str:
 def _clean_summary(value: str) -> str:
     """Convert RSS HTML description to readable text."""
     value = unescape(value or "")
-    value = re.sub(r"<br\\s*/?>", " ", value, flags=re.IGNORECASE)
+    value = re.sub(r"<br\s*/?>", " ", value, flags=re.IGNORECASE)
     value = _TAG_RE.sub(" ", value)
-    return re.sub(r"\\s+", " ", value).strip()
+    return re.sub(r"\s+", " ", value).strip()
 
 
 def _extract_image(item: ET.Element, raw_description: str) -> str | None:
