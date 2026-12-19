@@ -4,7 +4,7 @@ from __future__ import annotations
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN, FEEDS
+from .const import DOMAIN
 from .coordinator import UKNewsCoordinator
 
 
@@ -13,12 +13,12 @@ async def async_setup_entry(hass, entry, async_add_entities):
     coordinator: UKNewsCoordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
         UKNewsFeedSensor(coordinator, key, feed)
-        for key, feed in FEEDS.items()
+        for key, feed in coordinator.feeds.items()
     )
 
 
 class UKNewsFeedSensor(CoordinatorEntity, SensorEntity):
-    """Expose one BBC feed as a sensor with article attributes."""
+    """Expose one RSS feed as a sensor with article attributes."""
 
     _attr_icon = "mdi:newspaper-variant-multiple"
 
@@ -37,10 +37,11 @@ class UKNewsFeedSensor(CoordinatorEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self):
-        """Expose articles and feed health."""
+        """Expose articles, feed details and health."""
         result = self.coordinator.data.get(self.feed_key, {})
         return {
             "articles": result.get("articles", []),
+            "feed_name": self.feed["name"],
             "feed_url": result.get("url", self.feed["url"]),
             "last_error": result.get("last_error"),
             "article_count": len(result.get("articles", [])),
@@ -50,8 +51,8 @@ class UKNewsFeedSensor(CoordinatorEntity, SensorEntity):
     def device_info(self):
         """Group feed sensors under one device."""
         return {
-            "identifiers": {(DOMAIN, "bbc_news")},
+            "identifiers": {(DOMAIN, "news_feeds")},
             "name": "UK News Monitor",
-            "manufacturer": "BBC RSS",
+            "manufacturer": "RSS news feeds",
             "model": "RSS news feeds",
         }
