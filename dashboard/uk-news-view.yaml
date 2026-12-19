@@ -5,48 +5,109 @@ icon: mdi:newspaper
 max_columns: 2
 sections:
   - type: grid
+    column_span: 2
     cards:
-      - type: heading
-        heading: UK Headlines
-        heading_style: title
       - type: markdown
-        title: BBC News – UK
+        title: UK News
         content: |
           {% set articles = state_attr('sensor.uk_news_monitor_uk_headlines', 'articles') or [] %}
           {% if articles %}
-            {% for article in articles[:12] %}
-          {% if article.image %}![{{ article.title }}]({{ article.image }}){% endif %}
+          {% set lead = articles[0] %}
+
+          <center>
+          <div style="font-size:14px;font-weight:900;letter-spacing:2px;color:var(--primary-color);">★ TOP STORY</div>
+
+          {% if lead.image %}
+          <a href="{{ lead.link }}">
+          <img src="{{ lead.image }}" style="max-width:100%;width:auto;height:auto;">
+          </a>
+          {% endif %}
+
+          <h2><a href="{{ lead.link }}">{{ lead.title }}</a></h2>
+
+          {{ lead.summary }}
+
+          <small>{{ lead.published }} · BBC News</small>
+          </center>
+
+          <hr>
+
+          <div style="font-size:16px;font-weight:900;letter-spacing:1px;">MORE NATIONAL NEWS</div>
+
+          <table width="100%">
+          {% for article in articles[1:9] %}
+          {% if loop.index0 % 2 == 0 %}
+          <tr>
+          {% endif %}
+          <td width="50%" valign="top" style="padding:6px;">
+          {% if article.image %}
+          <a href="{{ article.link }}"><img src="{{ article.image }}" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;"></a>
+          {% endif %}
           **[{{ article.title }}]({{ article.link }})**
 
-          {{ article.summary }}
-
-          <small>{{ article.published }} · {{ article.source }}</small>
-
-          ---
-            {% endfor %}
-          {% else %}
-          No UK headlines are currently available.
+          <small>{{ article.published }}</small>
+          </td>
+          {% if loop.index0 % 2 == 1 %}
+          </tr>
           {% endif %}
-  - type: grid
-    cards:
-      - type: heading
-        heading: Stoke & Staffordshire
-        heading_style: title
+          {% endfor %}
+          {% if articles[1:9]|length % 2 == 1 %}
+          </tr>
+          {% endif %}
+          </table>
+          {% else %}
+          No UK headlines currently available.
+          {% endif %}
+
       - type: markdown
-        title: BBC Local News
+        title: Local News
         content: |
           {% set articles = state_attr('sensor.uk_news_monitor_local_headlines', 'articles') or [] %}
+          {% set feed_name = state_attr('sensor.uk_news_monitor_local_headlines', 'feed_name') or 'Local News' %}
           {% if articles %}
-            {% for article in articles[:12] %}
-          {% if article.image %}![{{ article.title }}]({{ article.image }}){% endif %}
+          {% set lead = articles[0] %}
+
+          <center>
+          <div style="font-size:14px;font-weight:900;letter-spacing:2px;color:var(--success-color);">★ TOP STORY</div>
+
+          {% if lead.image %}
+          <a href="{{ lead.link }}">
+          <img src="{{ lead.image }}" style="max-width:100%;width:auto;height:auto;">
+          </a>
+          {% endif %}
+
+          <h2><a href="{{ lead.link }}">{{ lead.title }}</a></h2>
+
+          {{ lead.summary }}
+
+          <small>{{ lead.published }} · {{ feed_name }}</small>
+          </center>
+
+          <hr>
+
+          <div style="font-size:16px;font-weight:900;letter-spacing:1px;">MORE LOCAL NEWS</div>
+
+          <table width="100%">
+          {% for article in articles[1:9] %}
+          {% if loop.index0 % 2 == 0 %}
+          <tr>
+          {% endif %}
+          <td width="50%" valign="top" style="padding:6px;">
+          {% if article.image %}
+          <a href="{{ article.link }}"><img src="{{ article.image }}" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;"></a>
+          {% endif %}
           **[{{ article.title }}]({{ article.link }})**
 
-          {{ article.summary }}
-
-          <small>{{ article.published }} · {{ article.source }}</small>
-
-          ---
-            {% endfor %}
+          <small>{{ article.published }}</small>
+          </td>
+          {% if loop.index0 % 2 == 1 %}
+          </tr>
+          {% endif %}
+          {% endfor %}
+          {% if articles[1:9]|length % 2 == 1 %}
+          </tr>
+          {% endif %}
+          </table>
           {% else %}
-          No local headlines are currently available.
+          No local headlines currently available.
           {% endif %}
