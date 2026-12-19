@@ -6,7 +6,17 @@ from datetime import timedelta
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .const import DOMAIN, PLATFORMS
+from .const import (
+    CONF_LOCAL_FEED_NAME,
+    CONF_LOCAL_FEED_URL,
+    CONF_SCAN_INTERVAL,
+    DEFAULT_LOCAL_FEED_NAME,
+    DEFAULT_LOCAL_FEED_URL,
+    DEFAULT_SCAN_INTERVAL,
+    DOMAIN,
+    FEEDS,
+    PLATFORMS,
+)
 from .coordinator import UKNewsCoordinator
 
 
@@ -18,8 +28,26 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up UK News Monitor from a config entry."""
-    interval = entry.options.get("scan_interval", 15)
-    coordinator = UKNewsCoordinator(hass, interval=timedelta(minutes=interval))
+    interval = entry.options.get(CONF_SCAN_INTERVAL, DEFAULT_SCAN_INTERVAL)
+    local_name = entry.options.get(
+        CONF_LOCAL_FEED_NAME,
+        entry.data.get(CONF_LOCAL_FEED_NAME, DEFAULT_LOCAL_FEED_NAME),
+    )
+    local_url = entry.options.get(
+        CONF_LOCAL_FEED_URL,
+        entry.data.get(CONF_LOCAL_FEED_URL, DEFAULT_LOCAL_FEED_URL),
+    )
+    feeds = {
+        **FEEDS,
+        "local": {
+            "name": local_name,
+            "url": local_url,
+            "source": local_name,
+        },
+    }
+    coordinator = UKNewsCoordinator(
+        hass, interval=timedelta(minutes=interval), feeds=feeds
+    )
     await coordinator.async_config_entry_first_refresh()
     hass.data.setdefault(DOMAIN, {})
     hass.data[DOMAIN][entry.entry_id] = coordinator
