@@ -1,4 +1,4 @@
-"""Data coordinator for BBC RSS feeds."""
+"""Data coordinator for RSS news feeds."""
 from __future__ import annotations
 
 import asyncio
@@ -13,7 +13,7 @@ import aiohttp
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .const import DOMAIN, FEEDS, MAX_ARTICLES, REQUEST_TIMEOUT
+from .const import DOMAIN, MAX_ARTICLES, REQUEST_TIMEOUT
 
 _LOGGER = logging.getLogger(__name__)
 _TAG_RE = re.compile(r"<[^>]+>")
@@ -44,9 +44,9 @@ def _child_raw_text(element: ET.Element, name: str) -> str:
 def _clean_summary(value: str) -> str:
     """Convert RSS HTML description to readable text."""
     value = unescape(value or "")
-    value = re.sub(r"<br\s*/?>", " ", value, flags=re.IGNORECASE)
+    value = re.sub(r"<br\\s*/?>", " ", value, flags=re.IGNORECASE)
     value = _TAG_RE.sub(" ", value)
-    return re.sub(r"\s+", " ", value).strip()
+    return re.sub(r"\\s+", " ", value).strip()
 
 
 def _extract_image(item: ET.Element, raw_description: str) -> str | None:
@@ -104,10 +104,11 @@ def _parse_feed(xml_text: str, feed_key: str, feed: dict) -> list[dict]:
 
 
 class UKNewsCoordinator(DataUpdateCoordinator):
-    """Fetch and parse the configured BBC RSS feeds."""
+    """Fetch and parse the configured RSS feeds."""
 
-    def __init__(self, hass, interval: timedelta) -> None:
+    def __init__(self, hass, interval: timedelta, feeds: dict) -> None:
         self.session = async_get_clientsession(hass)
+        self.feeds = feeds
         super().__init__(hass, _LOGGER, name=DOMAIN, update_interval=interval)
 
     async def _fetch_feed(self, key: str, feed: dict) -> dict:
@@ -117,7 +118,7 @@ class UKNewsCoordinator(DataUpdateCoordinator):
             async with self.session.get(
                 feed["url"],
                 timeout=timeout,
-                headers={"User-Agent": "HomeAssistant-UK-News-Monitor/0.1.0"},
+                headers={"User-Agent": "HomeAssistant-UK-News-Monitor/0.2.0"},
             ) as response:
                 response.raise_for_status()
                 body = await response.text()
@@ -131,12 +132,12 @@ class UKNewsCoordinator(DataUpdateCoordinator):
             return {"articles": [], "error": str(err), "url": feed["url"]}
 
     async def _async_update_data(self) -> dict:
-        """Update all BBC feeds."""
+        """Update all configured RSS feeds."""
         results = await asyncio.gather(
-            *(self._fetch_feed(key, feed) for key, feed in FEEDS.items())
+            *(self._fetch_feed(key, feed) for key, feed in self.feeds.items())
         )
         data = {}
-        for key, result in zip(FEEDS, results):
+        for key, result in zip(self.feeds, results):
             previous = (self.data or {}).get(key, {})
             if result["error"] and previous.get("articles"):
                 result["articles"] = previous["articles"]
@@ -146,5 +147,5 @@ class UKNewsCoordinator(DataUpdateCoordinator):
         if all(data[key]["error"] for key in data) and not any(
             (self.data or {}).get(key, {}).get("articles") for key in data
         ):
-            raise UpdateFailed("All BBC news feeds are currently unavailable")
+            raise UpdateFailed("All configured news feeds are currently unavailable")
         return data
