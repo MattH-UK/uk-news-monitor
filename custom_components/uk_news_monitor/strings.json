@@ -3,7 +3,11 @@
     "step": {
       "user": {
         "title": "UK News Monitor",
-        "description": "Add BBC UK and Stoke & Staffordshire news feeds."
+        "description": "The UK headlines feed is included automatically. Choose the name and RSS URL for your local news feed.",
+        "data": {
+          "local_feed_name": "Local feed name",
+          "local_feed_url": "Local RSS feed URL"
+        }
       }
     },
     "abort": {
@@ -14,9 +18,11 @@
     "step": {
       "init": {
         "title": "Update settings",
-        "description": "Choose how often the BBC feeds are refreshed.",
+        "description": "Change the refresh interval or choose a different local RSS news feed.",
         "data": {
-          "scan_interval": "Update interval (minutes)"
+          "scan_interval": "Update interval (minutes)",
+          "local_feed_name": "Local feed name",
+          "local_feed_url": "Local RSS feed URL"
         }
       }
     }
